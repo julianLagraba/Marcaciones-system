@@ -1,0 +1,44 @@
+// Esquema de Base de Datos - Sistema de Marcaciones
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String          @id @default(cuid())
+  email     String          @unique
+  name      String
+  password  String
+  role      String          @default("USER") // USER | ADMIN
+  lotes     LoteMarcacion[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+model LoteMarcacion {
+  id            String      @id @default(cuid())
+  relojId       String
+  motivo        String
+  imagenUrl     String
+  estado        String      @default("PENDIENTE") // PENDIENTE | APROBADO | RECHAZADO
+  motivoRechazo String?
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  marcaciones   Marcacion[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model Marcacion {
+  id      String        @id @default(cuid())
+  loteId  String
+  lote    LoteMarcacion @relation(fields: [loteId], references: [id], onDelete: Cascade)
+  dni     String
+  fecha   String
+  hora    String
+}
